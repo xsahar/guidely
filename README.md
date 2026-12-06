@@ -1,14 +1,14 @@
 # Guidely — Open-Source Internal RAG Knowledge Assistant
 
-Guidely is a full-stack internal Retrieval-Augmented Generation (RAG) knowledge assistant. It ingests company policy documents, converts them into high-dimensional vector embeddings locally using `sentence-transformers`, indexes them in a local FAISS vector database, and uses the Groq SDK to deliver accurate, grounded answers with strict source citations.
+Guidely is a full-stack internal Retrieval-Augmented Generation (RAG) knowledge assistant. It ingests company policy documents, converts them into high-dimensional vector embeddings locally using `sentence-transformers`, indexes them in a local FAISS vector database, and uses the Groq SDK to generate document-grounded answers with source citations. Generated answers can still contain errors.
 
 ---
 
 ## 🌟 Key Features
 
-- **100% Free Stack:** Uses open-source local embedding models (`all-MiniLM-L6-v2`), local FAISS vector storage, and free-tier Groq LLM inference.
+- **Local retrieval and hosted inference:** Uses open-source local embedding models (`all-MiniLM-L6-v2`), local FAISS vector storage, and Groq LLM inference (subject to provider pricing and limits).
 - **Decoupled Architecture:** Modular FastAPI backend paired with a fast React + Vite frontend single-page application.
-- **Hallucination Prevention:** Strict system prompts prevent model hallucination by enforcing answer grounding solely on retrieved document context.
+- **Document grounding:** Prompts instruct the model to answer from retrieved document context and abstain when evidence is insufficient. This reduces, but does not eliminate, hallucination risk.
 - **Relevant Source Attribution:** Displays only the documents used to answer a question; abstention answers have no source badges.
 
 ---
