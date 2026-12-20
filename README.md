@@ -2,6 +2,8 @@
 
 Guidely is a full-stack internal Retrieval-Augmented Generation (RAG) knowledge assistant. It ingests company policy documents, converts them into high-dimensional vector embeddings locally using `sentence-transformers`, indexes them in a local FAISS vector database, and uses the Groq SDK to generate document-grounded answers with source citations. Generated answers can still contain errors.
 
+**[Interactive walkthrough](https://xsahar.github.io/guidely/)** — See what Guidely does and follow an example from question to answer.
+
 ---
 
 ## 🌟 Key Features
