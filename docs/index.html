@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11151e">
+  <meta name="description" content="Guidely is an AI assistant I built to answer questions about uploaded documents.">
+  <title>Guidely — AI document assistant</title>
+  <style>
+    :root{color-scheme:dark;--bg:#11151e;--rail:#0e121a;--surface:#171d29;--panel:#1a2230;--line:#2a3445;--text:#f4f5f0;--muted:#aebaca;--soft:#8695aa;--accent:#d5f77d;--violet:#c0b2ff;--blue:#9fd5fb;--radius:18px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:86px}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+    button,a{-webkit-tap-highlight-color:transparent}
+    button{font:inherit}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    h1,h2,h3,p{margin:0}
+    h1,h2,h3{line-height:1.12;letter-spacing:-.035em}
+    code,.mono,.node small{font-family:"Cascadia Mono",Consolas,monospace}
+    code{color:var(--blue);overflow-wrap:anywhere}
+    button{cursor:pointer}
+    .skip{position:fixed;top:8px;left:8px;z-index:10;transform:translateY(-160%);background:var(--accent);color:var(--rail);padding:8px 14px;border-radius:8px}
+    .skip:focus{transform:none}
+    .rail{position:fixed;inset:0 auto 0 0;width:224px;padding:29px 19px 23px;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--rail);z-index:3;overflow:auto}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 8px;font-size:21px;font-weight:760;letter-spacing:-.04em}
+    .mark{width:33px;height:33px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#222b18;font:800 21px/1 system-ui}
+    .mark::after{content:"✳"}
+    .rail nav{display:grid;gap:4px;margin-top:36px}
+    .rail nav a{display:flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:8px;color:var(--muted);padding:8px 10px;font-size:13px}
+    .rail nav a:hover,.rail nav a[aria-current="location"]{border-color:var(--line);color:var(--text);background:var(--surface)}
+    .rail nav a[aria-current="location"] .nav-icon{color:var(--accent)}
+    .nav-icon{width:17px;color:var(--soft);text-align:center}
+    .rail-bottom{margin-top:auto;padding:36px 10px 0;color:var(--soft);font-size:12px}
+    .rail-bottom a:hover,.source a:hover{color:var(--accent)}
+    .layout{margin-left:224px}
+    .top{height:68px;position:sticky;top:0;z-index:2;background:#11151ef5;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(22px,4vw,64px);backdrop-filter:blur(12px)}
+    .top span{font-size:13px;color:var(--muted)}
+    .repo{font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+    .repo:hover,.button.secondary:hover{border-color:var(--soft)}
+    .wrap{width:min(100%,1380px);margin:auto;padding:0 clamp(22px,4vw,64px)}
+    .hero{display:grid;grid-template-columns:minmax(0,1.09fr) minmax(0,1fr);gap:clamp(26px,4vw,62px);align-items:center;padding:clamp(48px,6.1vw,95px) 0 48px}
+    h1{font-size:clamp(42px,5.1vw,79px);line-height:.99;font-weight:770;letter-spacing:-.067em}
+    h1 em{color:var(--accent);font-style:normal}
+    .intro{color:var(--muted);font-size:clamp(15px,1.4vw,18px);margin:22px 0 25px;max-width:54ch}
+    .actions{display:flex;flex-wrap:wrap;gap:11px}
+    .button{display:inline-flex;align-items:center;gap:10px;border:1px solid transparent;border-radius:9px;background:var(--accent);padding:9px 14px;color:#1d2913;font-size:13px;font-weight:750}
+    .button:hover{background:#e3ffa4}
+    .button.secondary{background:transparent;color:var(--text);border-color:var(--line)}
+    .preview{background:radial-gradient(ellipse at 100% 0%,#242b46 0%,transparent 62%),var(--surface);border:1px solid #36415a;border-radius:var(--radius);overflow:hidden;box-shadow:0 20px 52px #080b1370}
+    .preview-top{padding:12px 16px;border-bottom:1px solid #354057;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px}
+    .preview-top span:first-child{display:flex;gap:5px}
+    .preview-top i{width:7px;height:7px;border-radius:50%;background:#65708a}
+    .preview-top i:first-child{background:var(--accent)}
+    .preview-inner{padding:19px}
+    .question{font-size:14px;font-weight:650;padding:12px 13px;background:#222b3d;border:1px solid #37455d;border-radius:9px}
+    .trace{margin:14px 0;display:grid;gap:7px}
+    .trace div{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+    .trace b{font-size:11px;color:var(--accent);background:#293429;text-align:center;border-radius:5px}
+    .trace small{color:var(--soft);font:10px/1.25 "Cascadia Mono",Consolas,monospace}
+    .response{padding:12px 13px;background:#161e27;border:1px solid #394939;border-left:2px solid var(--accent);border-radius:8px;font-size:13px}
+    .response span,.source-chip{display:inline-block;margin-top:7px;color:var(--accent);font:11px/1.5 "Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+    .section{padding:36px 0 45px;border-top:1px solid var(--line)}
+    .section-head{margin-bottom:21px}
+    h2{font-size:clamp(28px,3vw,44px)}
+    h3{font-size:20px}
+    .stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:12px}
+    .node{text-align:left;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:12px 10px;min-width:0}
+    .node:hover,.node[aria-pressed="true"]{border-color:#a8c963;background:#252e27}
+    .node strong,.node small{display:block}
+    .node strong{font-size:14px}
+    .node small{color:var(--muted);font-size:10px;margin-top:2px;overflow-wrap:anywhere}
+    .detail{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+    .detail p,.card p,.detail li,.card li{color:var(--muted);margin-top:8px}
+    .example{margin:0;padding:13px 15px;background:#101622;border:1px solid var(--line);border-radius:10px;color:var(--blue);font:12px/1.75 "Cascadia Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .source{color:var(--soft);font-size:12px;margin-top:13px}
+    .source a{text-decoration:underline;text-underline-offset:3px}
+    .scenarios{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .scenarios button{font-size:13px;padding:6px 11px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px}
+    .scenarios button:hover,.scenarios button[aria-pressed="true"]{color:var(--accent);border-color:#829a58}
+    .lab-label{color:var(--violet);font-size:12px;margin-bottom:7px}
+    .lab-question{font-size:18px;font-weight:700}
+    .message{border-left:2px solid var(--accent);padding-left:12px;margin:12px 0}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .card{background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:13px;min-width:0}
+    .card h3{margin-bottom:8px}
+    .card ul,.card ol,.detail ul{padding-left:19px;margin:10px 0 0}
+    .accent{color:var(--accent)}
+    .violet{color:var(--violet)}
+    .blue{color:var(--blue)}
+    .under-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    details{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:12px 14px;align-self:start}
+    summary{cursor:pointer;font-weight:730}
+    details p{color:var(--muted);margin:10px 0}
+    details pre{margin:10px 0 0}
+    .steps{display:grid;gap:10px;margin-top:12px}
+    .steps div{display:grid;grid-template-columns:126px minmax(0,1fr);gap:12px;align-items:start}
+    .steps strong{font-size:13px;color:var(--muted);padding-top:10px}
+    .bottom{display:flex;justify-content:space-between;gap:16px;color:var(--soft);font-size:12px;padding:20px 0 30px;border-top:1px solid var(--line)}
+    .bottom a:hover{color:var(--accent)}
+    @media(max-width:1120px){.rail{width:196px}.layout{margin-left:196px}.hero{gap:24px}}
+    @media(max-width:900px){.rail{position:sticky;top:0;width:auto;padding:9px 15px;display:flex;flex-direction:row;align-items:center;gap:13px;border-right:none;border-bottom:1px solid var(--line);overflow:visible}.brand{padding:0;font-size:17px}.mark{width:27px;height:27px;font-size:17px;border-radius:7px}.rail nav{display:flex;overflow:auto;scrollbar-width:thin;gap:3px;margin-top:0}.rail nav a{white-space:nowrap;padding:4px 8px}.rail-bottom,.nav-icon,.top{display:none}.layout{margin-left:0}html{scroll-padding-top:66px}.hero{padding-top:49px}}
+    @media(max-width:640px){.hero,.detail,.under-grid,.grid{grid-template-columns:1fr}.hero{padding:35px 0 34px}.intro{margin:15px 0 18px}.section{padding:27px 0 34px}.stages{grid-template-columns:repeat(3,minmax(0,1fr))}.steps div{grid-template-columns:1fr;gap:2px}.steps strong{padding:0}.bottom{flex-wrap:wrap}.detail{padding:16px}.preview-inner{padding:14px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <aside class="rail">
+    <a class="brand" href="#overview"><span class="mark" aria-hidden="true"></span>Guidely</a>
+    <nav aria-label="Guidely walkthrough">
+      <a href="#overview" aria-current="location"><span class="nav-icon" aria-hidden="true">◈</span>Overview</a>
+      <a href="#pipeline"><span class="nav-icon" aria-hidden="true">⇢</span>How it works</a>
+      <a href="#playground"><span class="nav-icon" aria-hidden="true">⌘</span>Try the flow</a>
+      <a href="#stack"><span class="nav-icon" aria-hidden="true">▦</span>Tech stack</a>
+      <a href="#internals"><span class="nav-icon" aria-hidden="true">⚙</span>Under the hood</a>
+      <a href="#testing"><span class="nav-icon" aria-hidden="true">✓</span>Testing</a>
+      <a href="#run"><span class="nav-icon" aria-hidden="true">›</span>Run locally</a>
+    </nav>
+    <div class="rail-bottom"><a href="https://github.com/xsahar/guidely">Source code ↗</a></div>
+  </aside>
+  <div class="layout">
+    <header class="top"><span>Document question answering</span><a class="repo" href="https://github.com/xsahar/guidely">View on GitHub ↗</a></header>
+    <main id="main" class="wrap">
+      <section class="hero" id="overview" aria-labelledby="hero-title">
+        <div>
+          <h1 id="hero-title">Guidely is an <em>AI assistant</em> I built.</h1>
+          <p class="intro">Upload a text document, like an employee handbook, and ask a question about it. Guidely finds the relevant passages, uses them to write an answer, and shows which files it drew from. If it can’t find enough information, it says so.</p>
+          <div class="actions"><a class="button" href="#pipeline">See how it works <span aria-hidden="true">↓</span></a><a class="button secondary" href="#playground">Try an example</a></div>
+        </div>
+        <article class="preview" aria-label="An example Guidely request">
+          <div class="preview-top"><span aria-hidden="true"><i></i><i></i><i></i></span><span class="mono">Example</span></div>
+          <div class="preview-inner">
+            <p class="question">How many unused PTO days can I roll over?</p>
+            <div class="trace">
+              <div><b>1</b><span>Turn the question into a vector</span><small>MiniLM</small></div>
+              <div><b>2</b><span>Find the vacation policy</span><small>FAISS</small></div>
+              <div><b>3</b><span>Write an answer from the policy</span><small>Groq</small></div>
+            </div>
+            <p class="response">You can roll over up to <strong>5 unused PTO days</strong>.<br><span>↳ pto_policy.txt</span></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="pipeline" aria-labelledby="pipeline-title">
+        <div class="section-head"><h2 id="pipeline-title">How it works</h2></div>
+        <div class="stages" aria-label="Pipeline stages">
+          <button class="node" type="button" data-stage="load" aria-pressed="true"><strong>Read the files</strong><small>Split into passages</small></button>
+          <button class="node" type="button" data-stage="index" aria-pressed="false"><strong>Build the index</strong><small>Store vectors</small></button>
+          <button class="node" type="button" data-stage="retrieve" aria-pressed="false"><strong>Find matches</strong><small>Search by meaning</small></button>
+          <button class="node" type="button" data-stage="generate" aria-pressed="false"><strong>Write an answer</strong><small>Use matching text</small></button>
+          <button class="node" type="button" data-stage="display" aria-pressed="false"><strong>Show the result</strong><small>Answer and sources</small></button>
+        </div>
+        <div class="detail" aria-live="polite" aria-atomic="true">
+          <div><h3 id="stage-title">Read and split the documents</h3><p id="stage-text">Guidely breaks each text file into short passages so it can find one policy rule without sending the whole file to the AI. Passages share a few words at the edges to keep nearby context together.</p><p class="source"><a id="stage-link" href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/backend/services/document_loader.py">Read the source ↗</a></p></div>
+          <pre class="example" id="stage-example">pto_policy.txt
+  → chunk 0: words 1–200
+  → chunk 1: words 171–370
+
+The overlap preserves nearby context.</pre>
+        </div>
+      </section>
+
+      <section class="section" id="playground" aria-labelledby="playground-title">
+        <div class="section-head"><h2 id="playground-title">What happens when you ask?</h2></div>
+        <div class="scenarios" aria-label="Example questions">
+          <button type="button" data-case="supported" aria-pressed="true">Answer in the docs</button>
+          <button type="button" data-case="missing" aria-pressed="false">Outside the docs</button>
+          <button type="button" data-case="provider" aria-pressed="false">Provider timeout</button>
+        </div>
+        <div class="detail" aria-live="polite" aria-atomic="true">
+          <div><div class="lab-label mono">Simulation · <span id="lab-status">200 OK</span></div><h3 class="lab-question" id="lab-question">How many unused PTO days can I roll over?</h3><div class="message"><p id="lab-answer">You can roll over up to five unused PTO days.</p><span class="source-chip" id="lab-source">↳ pto_policy.txt</span></div></div>
+          <div><pre class="example" id="lab-trace">01  Find a matching PTO passage
+02  Send the passage and question to Groq
+03  Return the answer and filename</pre></div>
+        </div>
+      </section>
+
+      <section class="section" id="stack" aria-labelledby="stack-title">
+        <div class="section-head"><h2 id="stack-title">What I built it with</h2></div>
+        <div class="grid">
+          <article class="card"><h3 class="accent">Browser</h3><p><strong>JavaScript, React, CSS</strong> build the question, answer, and document management views. React tracks loading and error state.</p><p><strong>Vite</strong> serves the development interface and builds frontend assets. Browser <code>fetch</code> calls the API.</p></article>
+          <article class="card"><h3 class="violet">API</h3><p><strong>Python, FastAPI, Uvicorn</strong> handle HTTP requests and startup. <strong>Pydantic</strong> defines the question and answer JSON shapes.</p><p>Document uploads use multipart forms. <code>python-dotenv</code> loads backend configuration for local development.</p></article>
+          <article class="card"><h3 class="blue">Retrieval and generation</h3><p><strong>Sentence Transformers</strong> embeds text locally. <strong>NumPy</strong> represents vectors and <strong>FAISS</strong> searches them.</p><p>The <strong>Groq SDK</strong> sends selected excerpts and the question to the hosted model.</p></article>
+        </div>
+        <p class="source"><a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/README.md">Repository architecture and file map ↗</a></p>
+      </section>
+
+      <section class="section" id="internals" aria-labelledby="internals-title">
+        <div class="section-head"><h2 id="internals-title">Under the hood</h2></div>
+        <div class="under-grid">
+          <details open><summary>How Guidely finds relevant passages</summary><p>Guidely splits files into passages of up to 200 words with a 30-word overlap. MiniLM turns each passage and its filename into a vector. FAISS uses cosine similarity to compare those vectors with the question.</p><p>Guidely asks for up to five matches and discards results below the higher of <code>0.30</code> and <code>best score − 0.15</code>. For short terms like PTO, it can also look for the term in filenames or text.</p></details>
+          <details open><summary>Document updates and caching</summary><p>Startup reads the source files and checks a persisted FAISS index plus JSON metadata. A fingerprint covers chunk content, the embedding model, and vector dimension. An unchanged fingerprint lets Guidely reuse the index with zero chunk re-embeddings.</p><p>Uploads validate file type, UTF-8, content, and size up to 2 MB. A valid upload saves or replaces the text file and rebuilds or reloads the index. Changed content currently triggers a full rebuild.</p></details>
+          <details><summary>HTTP API and failure paths</summary><pre class="example">POST /query              Ask a question
+GET  /documents          List text files
+POST /documents/upload  Upload or replace
+POST /documents/reindex Re-read the corpus
+GET  /metrics            Query/runtime metrics</pre><p>Empty questions return 400. An unavailable answer service returns 503, a provider timeout returns 504, and other Groq errors return 502. No relevant passages is a successful response with an explanation and an empty source list.</p></details>
+          <details><summary>What the AI sees</summary><p>Guidely sends the question and matching excerpts to the hosted model. This approach is called retrieval-augmented generation, or RAG. The instructions ask the model to answer from the excerpts and say when the information is missing.</p><p>The filenames show which documents supplied those excerpts. To verify a specific claim, check the original text. Guidely handles each question on its own. The local build has no accounts, so sharing it would require controls on who can upload files and which documents can be sent to the model provider.</p></details>
+        </div>
+        <p class="source"><a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/backend/routes/query.py">API routes ↗</a> · <a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/backend/services/vector_store.py">Vector store ↗</a> · <a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/backend/services/llm_chain.py">Model call ↗</a></p>
+      </section>
+
+      <section class="section" id="testing" aria-labelledby="testing-title">
+        <div class="section-head"><h2 id="testing-title">What the tests showed</h2></div>
+        <div class="grid">
+          <article class="card"><h3 class="accent">9 / 9</h3><p>For nine labeled questions, at least one expected document appeared in the top three retrieved chunks.</p></article>
+          <article class="card"><h3 class="violet">10 / 10</h3><p>All ten returned filenames matched the expected sources. The test used a simulated model response. Live answer accuracy needs its own test.</p></article>
+          <article class="card"><h3 class="blue">0 passages recalculated</h3><p>When the same seven sample passages were loaded again, Guidely reused all their stored vectors.</p></article>
+        </div>
+        <p class="source">Behavior tests also cover uploads, invalid input, weak matches, timeouts, cache invalidation, and metrics. <a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/tests/evaluate_retrieval.py">Evaluation script ↗</a> · <a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/tests/test_rag.py">Backend tests ↗</a></p>
+      </section>
+
+      <section class="section" id="run" aria-labelledby="run-title">
+        <div class="section-head"><h2 id="run-title">Run Guidely locally</h2></div>
+        <div class="card">
+          <p>In WSL or Linux, install Python and Node.js and add your Groq API key to the project’s local <code>.env</code> file. Then run the backend and frontend in separate terminals.</p>
+          <div class="steps">
+            <div><strong>Backend terminal</strong><pre class="example">python -m pip install -r requirements.txt
+uvicorn backend.main:app --reload</pre></div>
+            <div><strong>Frontend terminal</strong><pre class="example">cd frontend
+npm install
+npm run dev</pre></div>
+            <div><strong>Test terminal</strong><pre class="example">python tests/evaluate_retrieval.py
+python -m unittest discover -s tests -v</pre></div>
+          </div>
+          <p>From the project root, run the backend and tests in an activated Python environment. Open the frontend at <code>http://localhost:5173</code> and the API explorer at <code>http://127.0.0.1:8000/docs</code>.</p>
+          <p class="source"><a href="https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/SETUP.md">Full setup guide ↗</a></p>
+        </div>
+      </section>
+      <footer class="bottom"><span>Guidely</span><a href="#overview">Back to top ↑</a></footer>
+    </main>
+  </div>
+  <script>
+    const sourceRoot = "https://github.com/xsahar/guidely/blob/44b3f47fb140d9b98cc1e5c5eeec1a15b15ccd50/";
+    const stages = {
+      load: ["Read and split the documents", "Guidely breaks each text file into short passages so it can find one policy rule without sending the whole file to the AI. Passages share a few words at the edges to keep nearby context together.", "pto_policy.txt\n  → chunk 0: words 1–200\n  → chunk 1: words 171–370\n\nThe overlap preserves nearby context.", "backend/services/document_loader.py"],
+      index: ["Store embeddings for search", "MiniLM turns each passage into a list of 384 numbers called an embedding. FAISS stores those embeddings alongside a separate list of the original passages and filenames.", "passage and filename\n  → MiniLM\n  → vector with 384 values\n  → local FAISS index", "backend/services/vector_store.py"],
+      retrieve: ["Find passages that match the question", "Guidely turns the question into an embedding too. It compares that embedding with the stored ones to find passages about the same topic. If it finds no close matches, it can answer that there’s insufficient information without calling the model.", "question → vector\n  → compare with passage vectors\n  → keep up to five close matches", "backend/services/vector_store.py"],
+      generate: ["Write the answer from those passages", "Guidely gives the language model the question and the matching passages. The model uses that text to write an answer and is instructed to say when the text doesn’t contain enough information.", "Groq chat completion\n  model: openai/gpt-oss-20b\n  input: question and matching passages\n  output: answer text", "backend/services/llm_chain.py"],
+      display: ["Show the answer and the source files", "FastAPI sends the answer and filenames back to the browser. React displays them so you can check which policy file the information came from.", "Example JSON\n{\n  \"answer\": \"Up to five days.\",\n  \"sources\": [\"pto_policy.txt\"]\n}", "frontend/src/App.jsx"]
+    };
+    const cases = {
+      supported: ["200 OK","How many unused PTO days can I roll over?","You can roll over up to five unused PTO days.","↳ pto_policy.txt","01  Find a matching PTO passage\n02  Send the passage and question to Groq\n03  Return the answer and filename"],
+      missing: ["200 OK · no relevant evidence","What is the office cafeteria menu next week?","The available documentation does not contain that information.","No sources returned","01  Search the policy index\n02  No chunks pass the relevance filter\n03  Return an abstention without a model call"],
+      provider: ["504 Gateway Timeout","How many unused PTO days can I roll over?","The answer provider timed out. Please retry.","No answer payload","01  Find a matching PTO passage\n02  Groq request times out\n03  Show the backend error and allow retry"]
+    };
+    function bindChoices(selector, key, update) {
+      const buttons = [...document.querySelectorAll(selector)];
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
+          update(button.dataset[key]);
+        });
+      }
+    }
+    bindChoices("[data-stage]", "stage", (key) => {
+      const [title, description, example, file] = stages[key];
+      document.getElementById("stage-title").textContent = title;
+      document.getElementById("stage-text").textContent = description;
+      document.getElementById("stage-example").textContent = example;
+      document.getElementById("stage-link").href = sourceRoot + file;
+    });
+    bindChoices("[data-case]", "case", (key) => {
+      const fields = ["lab-status", "lab-question", "lab-answer", "lab-source", "lab-trace"];
+      fields.forEach((field, index) => { document.getElementById(field).textContent = cases[key][index]; });
+    });
+    const guideLinks = [...document.querySelectorAll(".rail nav a")];
+    function highlight(href) {
+      for (const link of guideLinks) {
+        if (link.getAttribute("href") === href) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    window.addEventListener("hashchange", () => highlight(location.hash || "#overview"));
+    if (location.hash) highlight(location.hash);
+  </script>
+</body>
+</html>
